@@ -1,65 +1,92 @@
-import {useState} from 'react'
-import MovieCard from "../component/MovieCard"
+import React, { useState, useEffect } from "react";
+import MovieCard from "../component/MovieCard";
+import { searchMovies, getPopularMovies } from "../component/services/api";
 
-const Favourites = () => {
+const Home = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [movies, setMovies] = useState([]);
+  const [error, setError] = useState(null)
+  const [loading, setLoading] = useState(true)
 
-  const [SearchQuery, setSearchQuery] = useState("")
+  useEffect(() => {
+    const loadPopularMovies = async () => {
 
-    const movies = [
-        {
-            id: 1,
-            title: "john wick",
-            release_date: "2020"
-        },
-        {
-            id: 2,
-            title: "superman",
-            release_date: "2022"
-        },
-        {
-            id: 3,
-            title: "Avengers",
-            release_date: "2023"
-        },
-        {
-            id: 4,
-            title: "Alienoid",
-            release_date: "2024"
-        }                        
-    ]
+      try {
+        const popularMovies = await getPopularMovies()
+        setMovies(popularMovies)
+      }catch(err){
+        console.log(err)
+        setError("Failed to load movies...")
+      }
+      finally {
+        setLoading(false)
+      }
+    }
+
+    loadPopularMovies()
+  }, [])
 
     const handleSearch = (e)=>{
       e.preventDefault()
-        alert(SearchQuery)
+        alert(searchQuery)
     }
 
+  // const filtered = movies.filter((m) =>
+  //   m.title.toLowerCase().includes(searchQuery.toLowerCase())
+  // );
+
   return (
-    <section>
-      <div>
-        <form action="" onSubmit={handleSearch} className='py-10 flex justify-center items-center gap-5'>
-          <input type="text" placeholder='Search for movies' className='bg-gray-300 w-3/4 md:w-60 py-1 border-none'
-            value={SearchQuery}
-            onChange={(e)=> setSearchQuery(e.target.value)}
-          />
-
-          <button type='submit' className='bg-red-500 px-2 rounded-sm text-white py-1'>Search</button>
-        </form>
-
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-11/12 m-auto'>
-
-          {movies.map((movie) =>(
-            // movie.title.toLowerCase().startsWith(SearchQuery)&& KEEP NOTE OF THIS
-            (<MovieCard 
-                movie={movie}
-                key={movie.id}
-            />)
-          ))}
-        </div>     
-
+    <section className="min-h-screen bg-gray-900 text-white px-4 md:px-12 py-10">
+      <div className="text-center mb-12">
+        <h1 className="text-4xl md:text-5xl font-bold text-red-500 mb-4">
+          Welcome to Movie App
+        </h1>
+        <p className="text-gray-300 max-w-xl mx-auto">
+          Discover, search, and add your favourite movies. Explore trending
+          titles and enjoy a cinematic experience from your browser.
+        </p>
       </div>
+
+      <form
+        onSubmit={handleSearch}
+        className="flex justify-center items-center gap-4 mb-10"
+      >
+        <input
+          type="text"
+          placeholder="Search for movies..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="bg-gray-800 text-white w-3/4 md:w-64 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+        />
+        <button
+          type="submit"
+          className="bg-gray-700 px-4 py-2 rounded-lg hover:bg-gray-600 transition"
+        >
+          submit
+        </button>
+      </form>
+
+      {/* {filtered.length === 0 ? (
+        <div className="flex justify-center">
+          <div className="bg-gray-700 p-10 rounded-xl text-center w-full md:w-2/3 lg:w-1/2">
+            <h2 className="text-red-500 font-bold text-2xl mb-2">
+              No Movies Found
+            </h2>
+            <p>Try searching for another movie title!</p>
+          </div>
+        </div>
+      ) : ( */}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {movies.map((movie) => (
+            <MovieCard movie={movie} 
+            key={movie.id} 
+            />
+          ))}
+        </div>
+      {/* )} */}
     </section>
+  );
+};
 
-  )
-}
-
-export default Favourites
+export default Home;

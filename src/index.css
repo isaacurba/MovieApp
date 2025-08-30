@@ -2,3 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* small helper to prevent long titles overflowing */
+.line-clamp-1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
