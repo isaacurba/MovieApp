@@ -5,35 +5,41 @@ import { searchMovies, getPopularMovies } from "../component/services/api";
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [movies, setMovies] = useState([]);
-  const [error, setError] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadPopularMovies = async () => {
-
       try {
-        const popularMovies = await getPopularMovies()
-        setMovies(popularMovies)
-      }catch(err){
-        console.log(err)
-        setError("Failed to load movies...")
+        const popularMovies = await getPopularMovies();
+        setMovies(popularMovies);
+      } catch (err) {
+        console.log(err);
+        setError("Failed to load movies...");
+      } finally {
+        setLoading(false);
       }
-      finally {
-        setLoading(false)
-      }
+    };
+
+    loadPopularMovies();
+  }, []);
+
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+
+    setLoading(true);
+    try {
+      const searchResult = await searchMovies(searchQuery);
+      setMovies(searchResult);
+      setError(null);
+    } catch (err) {
+      console.log(err);
+      setError("Failed to search movies...");
+    } finally {
+      setLoading(false);
     }
-
-    loadPopularMovies()
-  }, [])
-
-    const handleSearch = (e)=>{
-      e.preventDefault()
-        alert(searchQuery)
-    }
-
-  // const filtered = movies.filter((m) =>
-  //   m.title.toLowerCase().includes(searchQuery.toLowerCase())
-  // );
+  };
 
   return (
     <section className="min-h-screen bg-gray-900 text-white px-4 md:px-12 py-10">
@@ -47,10 +53,7 @@ const Home = () => {
         </p>
       </div>
 
-      <form
-        onSubmit={handleSearch}
-        className="flex justify-center items-center gap-4 mb-10"
-      >
+      <form onSubmit={handleSearch} className="flex justify-center items-center gap-4 mb-10">
         <input
           type="text"
           placeholder="Search for movies..."
@@ -58,33 +61,25 @@ const Home = () => {
           onChange={(e) => setSearchQuery(e.target.value)}
           className="bg-gray-800 text-white w-3/4 md:w-64 px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
         />
-        <button
-          type="submit"
-          className="bg-gray-700 px-4 py-2 rounded-lg hover:bg-gray-600 transition"
-        >
-          submit
+        <button type="submit" className="bg-gray-700 px-4 py-2 rounded-lg hover:bg-gray-600 transition">
+          Search
         </button>
       </form>
 
-      {/* {filtered.length === 0 ? (
-        <div className="flex justify-center">
-          <div className="bg-gray-700 p-10 rounded-xl text-center w-full md:w-2/3 lg:w-1/2">
-            <h2 className="text-red-500 font-bold text-2xl mb-2">
-              No Movies Found
-            </h2>
-            <p>Try searching for another movie title!</p>
-          </div>
-        </div>
-      ) : ( */}
+      {error && <div className="text-red-400 mb-4">{error}</div>}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {loading ? (
+        <div className="flex justify-center items-center py-20">
+          <div className="w-12 h-12 border-4 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+          <span className="ml-3 text-gray-300 text-lg animate-pulse">Loading movies...</span>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
           {movies.map((movie) => (
-            <MovieCard movie={movie} 
-            key={movie.id} 
-            />
+            <MovieCard movie={movie} key={movie.id} />
           ))}
         </div>
-      {/* )} */}
+      )}
     </section>
   );
 };
